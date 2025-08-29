@@ -1,11 +1,14 @@
-import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../../services/api_service.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
+import 'dart:async';
+// kIsWeb removed; social auth uses platform-specific helpers via conditional import
+// Platform-specific social auth helpers (mobile vs web implementations)
+import 'package:fontend/utils/social_auth_io.dart'
+    if (dart.library.html) 'package:fontend/utils/social_auth_web.dart'
+    as social_auth;
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,41 +19,6 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen>
     with SingleTickerProviderStateMixin {
-  // Google Sign-In with Firebase Auth
-  // Future<UserCredential?> signInWithGoogle() async {
-  //   try {
-  //     final GoogleSignInAccount? googleUser = await GoogleSignIn.standard().signIn();
-  //     if (googleUser == null) return null;
-  //     final GoogleSignInAuthentication googleAuth = await googleUser.authentication;
-  //     final credential = GoogleAuthProvider.credential(
-  //       // accessToken: googleAuth.accessToken,
-  //       idToken: googleAuth.idToken,
-  //     );
-  //     return await FirebaseAuth.instance.signInWithCredential(credential);
-  //   } catch (e) {
-  //     Fluttertoast.showToast(msg: 'Google sign-in failed: \$e');
-  //     return null;
-  //   }
-  // }
-
-  // Facebook Sign-In with Firebase Auth
-  Future<UserCredential?> signInWithFacebook() async {
-    try {
-      final LoginResult result = await FacebookAuth.instance.login();
-      if (result.status == LoginStatus.success) {
-        final OAuthCredential facebookAuthCredential =
-            FacebookAuthProvider.credential(result.accessToken!.token);
-        return await FirebaseAuth.instance.signInWithCredential(facebookAuthCredential);
-      } else {
-        Fluttertoast.showToast(msg: 'Facebook sign-in failed: \${result.message}');
-        return null;
-      }
-    } catch (e) {
-      Fluttertoast.showToast(msg: 'Facebook sign-in failed: \$e');
-      return null;
-    }
-  }
-
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -63,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 800),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
@@ -78,6 +46,8 @@ class _LoginScreenState extends State<LoginScreen>
     _animationController.dispose();
     super.dispose();
   }
+
+  // (Supabase removed) social sign-in uses Firebase via platform helpers.
 
   Future<void> _login() async {
     if (_formKey.currentState!.validate()) {
@@ -98,6 +68,26 @@ class _LoginScreenState extends State<LoginScreen>
           gravity: ToastGravity.BOTTOM,
         );
       }
+    }
+  }
+
+  Future<void> _continueWithGoogle() async {
+    final resp = await social_auth.signInWithGoogle(context);
+    if (!mounted) return;
+    if (resp['success'] == true) {
+      Navigator.pushReplacementNamed(context, '/home');
+    } else {
+      Fluttertoast.showToast(msg: resp['message'] ?? 'Google sign-in failed');
+    }
+  }
+
+  Future<void> _continueWithFacebook() async {
+    final resp = await social_auth.signInWithFacebook(context);
+    if (!mounted) return;
+    if (resp['success'] == true) {
+      Navigator.pushReplacementNamed(context, '/home');
+    } else {
+      Fluttertoast.showToast(msg: resp['message'] ?? 'Facebook sign-in failed');
     }
   }
 
@@ -195,7 +185,8 @@ class _LoginScreenState extends State<LoginScreen>
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const ForgotPasswordScreen(),
+                              builder: (context) =>
+                                  const ForgotPasswordScreen(),
                             ),
                           );
                         },
@@ -232,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen>
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => (),
+                      onPressed: _continueWithGoogle,
                     ),
                     const SizedBox(height: 8),
                     ElevatedButton.icon(
@@ -246,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen>
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => signInWithFacebook(),
+                      onPressed: _continueWithFacebook,
                     ),
                     const SizedBox(height: 16),
                     TextButton(

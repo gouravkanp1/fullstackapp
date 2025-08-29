@@ -1,0 +1,45 @@
+{
+  "project_info": {
+    "project_number": "893000093281",
+    "project_id": "fullstackapp-6cc12",
+    "storage_bucket": "fullstackapp-6cc12.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:893000093281:android:332ebaf753a3e6be1e2420",
+        "android_client_info": {
+          "package_name": "com.epm.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "893000093281-67j6qag88nnb7i7htgug7fo7olttqqqr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCU5PMTq1Vq2oPjpLbQyrld_7jJn6Ct48g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "893000093281-67j6qag88nnb7i7htgug7fo7olttqqqr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+      
+    }
+  ],
+  "configuration_version": "1"
+
+
+
+
+  
+}

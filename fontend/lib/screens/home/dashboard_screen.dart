@@ -17,7 +17,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _userProfile;
   bool _isLoading = true;
   final _log = Logger('DashboardScreen');
-  
+
   @override
   void initState() {
     super.initState();
@@ -45,35 +45,28 @@ class DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dashboard'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      // appBar: AppBar(
+      //   automaticallyImplyLeading: false, // removes the back button
+      //   title: const Text('Dashboard'),
+      //   centerTitle: true,
+      // ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _userProfile == null
-              ? const Center(child: Text('Failed to load data'))
-              : RefreshIndicator(
-                  onRefresh: loadUserProfile,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildWelcomeCard(),
-                          const SizedBox(height: 24),
-                          _buildStatsSection(),
-                          const SizedBox(height: 24),
-                          _buildRecentActivitiesSection(),
-                          const SizedBox(height: 24),
-                          _buildQuickActionsSection(),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildWelcomeCard(),
+                  const SizedBox(height: 16),
+                  _buildStatsSection(),
+                  const SizedBox(height: 16),
+                  _buildRecentActivitiesSection(),
+                  const SizedBox(height: 16),
+                  _buildQuickActionsSection(),
+                ],
+              ),
+            ),
     );
   }
 
@@ -97,7 +90,10 @@ class DashboardScreenState extends State<DashboardScreen> {
                   ),
                   Text(
                     _userProfile!['name'],
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 8),
@@ -118,12 +114,13 @@ class DashboardScreenState extends State<DashboardScreen> {
     final profilePhoto = _userProfile!['profilePhoto'];
     String imageUrl;
     bool isServerImage = false;
-    
+
     if (profilePhoto != null) {
       // Check if it's a server image or local asset
       if (profilePhoto.startsWith('http') || profilePhoto == 'default.jpg') {
         // It's a server image, use the full URL
-        imageUrl = '${ApiService.baseUrl.replaceAll('/api', '')}/uploads/$profilePhoto';
+        imageUrl =
+            '${ApiService.baseUrl.replaceAll('/api', '')}/uploads/$profilePhoto';
         isServerImage = true;
       } else {
         // For web, we need to ensure the asset path is correct
@@ -133,7 +130,7 @@ class DashboardScreenState extends State<DashboardScreen> {
       // Default to a specific profile image
       imageUrl = 'assets/default_profile.png';
     }
-    
+
     return Container(
       width: 60,
       height: 60,
@@ -143,42 +140,50 @@ class DashboardScreenState extends State<DashboardScreen> {
       ),
       child: ClipOval(
         child: isServerImage
-          ? Image.network(
-              imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                _log.severe('Error loading image', error, stackTrace);
-                return Container(
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.person, size: 30, color: Colors.grey),
-                );
-              },
-              loadingBuilder: (context, child, loadingProgress) {
-                if (loadingProgress == null) return child;
-                return Container(
-                  color: Colors.grey[200],
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      value: loadingProgress.expectedTotalBytes != null
-                          ? loadingProgress.cumulativeBytesLoaded /
-                              loadingProgress.expectedTotalBytes!
-                          : null,
-                      strokeWidth: 2,
+            ? Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  _log.severe('Error loading image', error, stackTrace);
+                  return Container(
+                    color: Colors.grey[300],
+                    child: const Icon(
+                      Icons.person,
+                      size: 30,
+                      color: Colors.grey,
                     ),
-                  ),
-                );
-              },
-            )
-          : Image.asset(
-              imageUrl,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: Colors.grey[300],
-                  child: const Icon(Icons.person, size: 30, color: Colors.grey),
-                );
-              },
-            ),
+                  );
+                },
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    color: Colors.grey[200],
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        value: loadingProgress.expectedTotalBytes != null
+                            ? loadingProgress.cumulativeBytesLoaded /
+                                  loadingProgress.expectedTotalBytes!
+                            : null,
+                        strokeWidth: 2,
+                      ),
+                    ),
+                  );
+                },
+              )
+            : Image.asset(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey[300],
+                    child: const Icon(
+                      Icons.person,
+                      size: 30,
+                      color: Colors.grey,
+                    ),
+                  );
+                },
+              ),
       ),
     );
   }
@@ -199,11 +204,21 @@ class DashboardScreenState extends State<DashboardScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildStatCard('Followers', '48', Icons.people, Colors.green),
+              child: _buildStatCard(
+                'Followers',
+                '48',
+                Icons.people,
+                Colors.green,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildStatCard('Following', '64', Icons.person_add, Colors.purple),
+              child: _buildStatCard(
+                'Following',
+                '64',
+                Icons.person_add,
+                Colors.purple,
+              ),
             ),
           ],
         ),
@@ -211,7 +226,12 @@ class DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -246,7 +266,9 @@ class DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 12),
         Card(
           elevation: 2,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -276,13 +298,18 @@ class DashboardScreenState extends State<DashboardScreen> {
                   'color': Colors.orange,
                 },
               ];
-              
+
               final activity = activities[index];
-              
+
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: (activity['color'] as Color).withOpacity(0.2),
-                  child: Icon(activity['icon'] as IconData, color: activity['color'] as Color),
+                  backgroundColor: (activity['color'] as Color).withOpacity(
+                    0.2,
+                  ),
+                  child: Icon(
+                    activity['icon'] as IconData,
+                    color: activity['color'] as Color,
+                  ),
                 ),
                 title: Text(activity['title'] as String),
                 subtitle: Text(activity['description'] as String),
@@ -336,10 +363,7 @@ class DashboardScreenState extends State<DashboardScreen> {
             child: Icon(icon, color: color),
           ),
           const SizedBox(height: 8),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12),
-          ),
+          Text(label, style: const TextStyle(fontSize: 12)),
         ],
       ),
     );

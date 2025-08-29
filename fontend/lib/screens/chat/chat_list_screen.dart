@@ -88,29 +88,26 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Chat'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        elevation: 0,
-        // actions: [
-        //   IconButton(
-        //     icon: const Icon(Icons.search),
-        //     onPressed: () {},
-        //   ),
-        // ],
-      ),
+      // appBar: AppBar(
+      //   title: const Text('Chat'),
+      //   backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      //   elevation: 0,
+      //   // actions: [
+      //   //   IconButton(
+      //   //     icon: const Icon(Icons.search),
+      //   //     onPressed: () {},
+      //   //   ),
+      //   // ],
+      // ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildActivitiesSection(),
-          _buildMessagesSection(),
-        ],
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [_buildActivitiesSection(), _buildMessagesSection()],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: Theme.of(context).primaryColor,
-        child: const Icon(Icons.add),
-      ),
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () {},
+      //   backgroundColor: Theme.of(context).primaryColor,
+      //   child: const Icon(Icons.add),
+      // ),
     );
   }
 
@@ -149,7 +146,10 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).primaryColor, width: 2),
+              border: Border.all(
+                color: Theme.of(context).primaryColor,
+                width: 2,
+              ),
               borderRadius: BorderRadius.circular(30),
             ),
             child: CircleAvatar(
@@ -158,10 +158,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            user.name,
-            style: const TextStyle(fontSize: 12),
-          ),
+          Text(user.name, style: const TextStyle(fontSize: 12)),
         ],
       ),
     );
@@ -207,19 +204,14 @@ class _ChatScreenState extends State<ChatScreen> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => ChatDetailScreen(user: user),
-          ),
+          MaterialPageRoute(builder: (context) => ChatDetailScreen(user: user)),
         );
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 30,
-              backgroundImage: AssetImage(user.avatar),
-            ),
+            CircleAvatar(radius: 30, backgroundImage: AssetImage(user.avatar)),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
@@ -227,15 +219,15 @@ class _ChatScreenState extends State<ChatScreen> {
                 children: [
                   Text(
                     user.name,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     user.message,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -247,10 +239,7 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 Text(
                   user.time,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 4),
                 if (user.unread)

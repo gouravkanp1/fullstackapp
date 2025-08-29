@@ -17,7 +17,14 @@ class _HomeScreenState extends State<HomeScreen> {
   final ApiService _apiService = ApiService();
   Map<String, dynamic>? _userProfile;
   bool _isLoading = true;
-  
+  // UI state for cards
+  final List<Map<String, dynamic>> _quickStats = [
+    {'label': 'Posts', 'value': 24, 'icon': Icons.article},
+    {'label': 'Followers', 'value': 812, 'icon': Icons.people},
+    {'label': 'Messages', 'value': 5, 'icon': Icons.message},
+    {'label': 'Views', 'value': 1203, 'icon': Icons.remove_red_eye},
+  ];
+
   // Base URL for profile images
   String get _imageBaseUrl {
     if (kIsWeb) {
@@ -62,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildProfileImage() {
     final profilePhoto = _userProfile!['profilePhoto'];
     final imageUrl = '$_imageBaseUrl$profilePhoto';
-    
+
     return Stack(
       children: [
         Container(
@@ -87,7 +94,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
                         color: Colors.grey[300],
-                        child: const Icon(Icons.person, size: 60, color: Colors.grey),
+                        child: const Icon(
+                          Icons.person,
+                          size: 60,
+                          color: Colors.grey,
+                        ),
                       );
                     },
                   )
@@ -96,16 +107,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     fit: BoxFit.cover,
                     loadingBuilder: (context, child, loadingProgress) {
                       if (loadingProgress == null) return child;
-                      return Center(child: CircularProgressIndicator(
-                        value: loadingProgress.expectedTotalBytes != null
-                            ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                            : null,
-                      ));
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                                    loadingProgress.expectedTotalBytes!
+                              : null,
+                        ),
+                      );
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
                         color: Colors.grey[300],
-                        child: const Icon(Icons.person, size: 60, color: Colors.grey),
+                        child: const Icon(
+                          Icons.person,
+                          size: 60,
+                          color: Colors.grey,
+                        ),
                       );
                     },
                   ),
@@ -120,11 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
               color: Theme.of(context).primaryColor,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.camera_alt,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
           ),
         ),
       ],
@@ -148,7 +162,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               Text(
                 value,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -160,77 +177,209 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          ),
-        ],
-      ),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _userProfile == null
-              ? const Center(child: Text('Failed to load profile'))
-              : SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+          ? const Center(child: Text('Failed to load profile'))
+          : SafeArea(
+              child: Column(
+                children: [
+                  // Header
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 24,
+                      horizontal: 20,
+                    ),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Theme.of(context).colorScheme.primary,
+                          Theme.of(context).colorScheme.secondary,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(24),
+                        bottomRight: Radius.circular(24),
+                      ),
+                    ),
+                    child: Row(
                       children: [
-                        const SizedBox(height: 20),
-                        Center(
-                          child: _buildProfileImage(),
+                        _buildProfileImage(),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Hello, ${_userProfile!['name']}',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _userProfile!['email'],
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 24),
-                        Card(
-                          elevation: 4,
+                        IconButton(
+                          onPressed: _logout,
+                          icon: const Icon(Icons.logout, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Quick stats
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _quickStats.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 3,
+                          ),
+                      itemBuilder: (context, index) {
+                        final stat = _quickStats[index];
+                        return Card(
+                          elevation: 2,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Row(
                               children: [
-                                _buildProfileInfoRow(
-                                  Icons.person,
-                                  'Name',
-                                  _userProfile!['name'],
-                                ),
-                                const Divider(),
-                                _buildProfileInfoRow(
-                                  Icons.email,
-                                  'Email',
-                                  _userProfile!['email'],
-                                ),
-                                if (_userProfile!.containsKey('gender') && _userProfile!['gender'] != null) ...[  
-                                  const Divider(),
-                                  _buildProfileInfoRow(
-                                    Icons.people,
-                                    'Gender',
-                                    _userProfile!['gender'],
+                                CircleAvatar(
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withOpacity(0.15),
+                                  child: Icon(
+                                    stat['icon'],
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
                                   ),
-                                ],
-                                if (_userProfile!.containsKey('occupation') && _userProfile!['occupation'] != null) ...[  
-                                  const Divider(),
-                                  _buildProfileInfoRow(
-                                    Icons.work,
-                                    'Occupation',
-                                    _userProfile!['occupation'],
-                                  ),
-                                ],
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      stat['label'],
+                                      style: const TextStyle(
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${stat['value']}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
+                        );
+                      },
                     ),
                   ),
-                ),
+
+                  // About / details card
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: ListView(
+                        children: [
+                          const SizedBox(height: 8),
+                          Card(
+                            elevation: 3,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Profile',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  _buildProfileInfoRow(
+                                    Icons.person,
+                                    'Name',
+                                    _userProfile!['name'],
+                                  ),
+                                  const Divider(),
+                                  _buildProfileInfoRow(
+                                    Icons.email,
+                                    'Email',
+                                    _userProfile!['email'],
+                                  ),
+                                  if (_userProfile!.containsKey('occupation') &&
+                                      _userProfile!['occupation'] != null) ...[
+                                    const Divider(),
+                                    _buildProfileInfoRow(
+                                      Icons.work,
+                                      'Occupation',
+                                      _userProfile!['occupation'],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          // Action buttons
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.edit),
+                                  label: const Text('Edit Profile'),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              ElevatedButton.icon(
+                                onPressed: () {},
+                                icon: const Icon(Icons.share),
+                                label: const Text('Share'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

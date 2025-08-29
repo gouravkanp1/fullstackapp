@@ -12,7 +12,8 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: [true, 'Password is required'],
+    // Password is only required for local (email/password) accounts
+    required: function() { return this.provider === 'local'; },
     minlength: 6,
     select: false
   },
@@ -24,6 +25,15 @@ const userSchema = new mongoose.Schema({
   profilePhoto: {
     type: String,
     default: 'default.jpg'
+  },
+  provider: {
+    type: String,
+    enum: ['local', 'google', 'facebook'],
+    default: 'local'
+  },
+  providerId: {
+    type: String,
+    default: null
   },
   gender: {
     type: String,
@@ -48,9 +58,11 @@ const userSchema = new mongoose.Schema({
 // Hash password before saving
 userSchema.pre('save', async function(next) {
   if (!this.isModified('password')) return next();
-  
-  const salt = await bcrypt.genSalt(10);
-  this.password = await bcrypt.hash(this.password, salt);
+  // Only hash when password is present (local accounts)
+  if (this.password) {
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+  }
   next();
 });
 

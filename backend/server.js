@@ -24,6 +24,22 @@ app.use('/api', limiter);
 // Static folder for uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Firebase admin readiness flag (checked by controllers)
+let firebaseAdminReady = false;
+
+// Simple health endpoint
+app.get('/health', (req, res) => {
+  return res.json({
+  ok: true,
+  firebaseAdminReady: !!globalThis.__FIREBASE_ADMIN_READY || firebaseAdminReady,
+    env: {
+      hasGoogleCredentials: !!process.env.GOOGLE_APPLICATION_CREDENTIALS,
+      hasServiceAccountJson: !!process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
+      hasServiceAccountPath: !!process.env.FIREBASE_SERVICE_ACCOUNT_KEY_PATH,
+    }
+  });
+});
+
 // Routes
 app.use('/api/auth', require('./routes/auth.routes'));
 app.use('/api/user', require('./routes/user.routes'));

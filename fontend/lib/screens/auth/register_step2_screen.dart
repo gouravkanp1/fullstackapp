@@ -66,7 +66,7 @@ class _RegisterStep2ScreenState extends State<RegisterStep2Screen> {
                 },
               ),
               DropdownButtonFormField<String>(
-                value: _gender,
+                initialValue: _gender,
                 decoration: const InputDecoration(labelText: 'Gender'),
                 items: ['Male', 'Female', 'Other']
                     .map((gender) => DropdownMenuItem(
